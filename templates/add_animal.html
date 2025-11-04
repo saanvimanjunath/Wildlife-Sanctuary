@@ -1,0 +1,84 @@
+<!-- ====================================== -->
+<!-- add_animal.html -->
+<!-- ====================================== -->
+{% extends "base.html" %}
+
+{% block title %}Add Animal{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="fas fa-plus"></i> Add New Animal</h2>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('add_animal') }}">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="animal_id" class="form-label">Animal ID *</label>
+                    <input type="text" class="form-control" id="animal_id" name="animal_id" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="species" class="form-label">Species *</label>
+                    <input type="text" class="form-control" id="species" name="species" required>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="age" class="form-label">Age</label>
+                    <input type="number" class="form-control" id="age" name="age" min="0">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="gender" class="form-label">Gender</label>
+                    <select class="form-select" id="gender" name="gender">
+                        <option value="M">Male</option>
+                        <option value="F">Female</option>
+                        <option value="U">Unknown</option>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="status" class="form-label">Status *</label>
+                    <select class="form-select" id="status" name="status" required>
+                        <option value="Rehabilitating">Rehabilitating</option>
+                        <option value="Under Treatment">Under Treatment</option>
+                        <option value="Long-Term Care">Long-Term Care</option>
+                        <option value="Released">Released</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="condition" class="form-label">Condition *</label>
+                <textarea class="form-control" id="condition" name="condition" rows="2" required></textarea>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="rescue_id" class="form-label">Rescue Record *</label>
+                    <select class="form-select" id="rescue_id" name="rescue_id" required>
+                        {% for rescue in rescues %}
+                        <option value="{{ rescue.RescueID }}">{{ rescue.RescueID }} - {{ rescue.Location }} ({{ rescue.RescueDate }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="enclosure_id" class="form-label">Enclosure *</label>
+                    <select class="form-select" id="enclosure_id" name="enclosure_id" required>
+                        {% for enclosure in enclosures %}
+                        <option value="{{ enclosure.EnclosureID }}">{{ enclosure.EnclosureID }} - {{ enclosure.Type }} ({{ enclosure.Location }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Save Animal
+                </button>
+                <a href="{{ url_for('view_animals') }}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

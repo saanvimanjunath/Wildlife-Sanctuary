@@ -1,0 +1,56 @@
+<!-- ====================================== -->
+<!-- add_diet.html -->
+<!-- ====================================== -->
+{% extends "base.html" %}
+
+{% block title %}Add Diet{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="fas fa-plus"></i> Add New Diet Plan</h2>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('add_diet') }}">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="diet_id" class="form-label">Diet ID *</label>
+                    <input type="text" class="form-control" id="diet_id" name="diet_id" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="animal_id" class="form-label">Animal *</label>
+                    <select class="form-select" id="animal_id" name="animal_id" required>
+                        {% for animal in animals %}
+                        <option value="{{ animal.AnimalID }}">{{ animal.AnimalID }} - {{ animal.Species }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="food_type" class="form-label">Food Type *</label>
+                <textarea class="form-control" id="food_type" name="food_type" rows="2" required></textarea>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="quantity" class="form-label">Quantity *</label>
+                    <input type="text" class="form-control" id="quantity" name="quantity" placeholder="e.g., 200g, Ad-lib" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="feeding_time" class="form-label">Feeding Time *</label>
+                    <input type="time" class="form-control" id="feeding_time" name="feeding_time" required>
+                </div>
+            </div>
+            
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Save Diet
+                </button>
+                <a href="{{ url_for('view_diets') }}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

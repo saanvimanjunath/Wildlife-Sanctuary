@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="fas fa-chart-bar"></i> Reports & Analytics</h2>
+
+<!-- Using Custom Functions -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-primary">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Total Animals (Custom Function)</h6>
+                <h2 class="text-primary">{{ custom_stats.total_animals }}</h2>
+                <small class="text-muted">Using get_total_animals()</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm border-success">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Rehabilitating Animals</h6>
+                <h2 class="text-success">{{ custom_stats.rehabilitating_count }}</h2>
+                <small class="text-muted">Using get_animal_count_by_status()</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm border-warning">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Released Animals</h6>
+                <h2 class="text-warning">{{ custom_stats.released_count }}</h2>
+                <small class="text-muted">Using get_animal_count_by_status()</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Average Age by Species -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-calculator"></i> Average Age by Species (Custom Function)</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Species</th>
+                        <th>Average Age (years)</th>
+                        <th>Total Count</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in avg_ages %}
+                    <tr>
+                        <td><strong>{{ item.species }}</strong></td>
+                        <td>
+                            {% if item.avg_age %}
+                            <span class="badge bg-info">{{ "%.1f"|format(item.avg_age) }} years</span>
+                            {% else %}
+                            <span class="badge bg-secondary">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ item.count }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" class="text-center">No data available</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <small class="text-muted">Using get_average_age_by_species() function</small>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-clipboard-list"></i> Animals by Status</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Count</th>
+                            <th>Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set total = reports.by_status|sum(attribute='count') %}
+                        {% for item in reports.by_status %}
+                        <tr>
+                            <td>
+                                {% if item.Status == 'Released' %}
+                                <span class="badge bg-success">{{ item.Status }}</span>
+                                {% elif item.Status == 'Rehabilitating' %}
+                                <span class="badge bg-warning">{{ item.Status }}</span>
+                                {% elif item.Status == 'Under Treatment' %}
+                                <span class="badge bg-info">{{ item.Status }}</span>
+                                {% else %}
+                                <span class="badge bg-secondary">{{ item.Status }}</span>
+                                {% endif %}
+                            </td>
+                            <td><strong>{{ item.count }}</strong></td>
+                            <td>
+                                {% set percent = (item.count / total * 100) if total > 0 else 0 %}
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar" role="progressbar" 
+                                         style="width: {{ percent }}%">
+                                        {{ "%.0f"|format(percent) }}%
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-paw"></i> Animals by Species</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Species</th>
+                            <th>Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in reports.by_species %}
+                        <tr>
+                            <td>{{ item.Species }}</td>
+                            <td><strong>{{ item.count }}</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Treatment Summary (Using Stored Procedure) -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-syringe"></i> Treatment Summary (Stored Procedure)</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Animal ID</th>
+                        <th>Species</th>
+                        <th>Number of Treatments</th>
+                        <th>Last Treatment Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in reports.treatment_summary %}
+                    <tr>
+                        <td><strong>{{ item.Animal_ID }}</strong></td>
+                        <td>{{ item.Species }}</td>
+                        <td>
+                            <span class="badge bg-primary">{{ item.num_treatments }}</span>
+                        </td>
+                        <td>{{ item.last_treatment }}</td>
+                        <td>
+                            {% if item.num_treatments >= 3 %}
+                            <span class="badge bg-warning">Multiple Treatments</span>
+                            {% else %}
+                            <span class="badge bg-success">Standard Care</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center">No treatment data available</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <small class="text-muted">Using log_treatment_summary() stored procedure</small>
+    </div>
+</div>
+
+<!-- Status Count Cards (Using Custom Function) -->
+<div class="row">
+    <div class="col-md-3 mb-3">
+        <div class="card border-left-success shadow h-100">
+            <div class="card-body">
+                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Under Treatment</div>
+                <div class="h5 mb-0 font-weight-bold">{{ custom_stats.under_treatment_count }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card border-left-info shadow h-100">
+            <div class="card-body">
+                <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Long-Term Care</div>
+                <div class="h5 mb-0 font-weight-bold">{{ custom_stats.long_term_count }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card border-left-warning shadow h-100">
+            <div class="card-body">
+                <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Total Enclosures</div>
+                <div class="h5 mb-0 font-weight-bold">{{ reports.total_enclosures }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card border-left-danger shadow h-100">
+            <div class="card-body">
+                <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Total Staff</div>
+                <div class="h5 mb-0 font-weight-bold">{{ reports.total_staff }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.border-left-success { border-left: 4px solid #28a745; }
+.border-left-info { border-left: 4px solid #17a2b8; }
+.border-left-warning { border-left: 4px solid #ffc107; }
+.border-left-danger { border-left: 4px solid #dc3545; }
+.border-primary { border-width: 2px; }
+.border-success { border-width: 2px; }
+.border-warning { border-width: 2px; }
+</style>
+{% endblock %}

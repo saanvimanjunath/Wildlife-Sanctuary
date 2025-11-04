@@ -1,0 +1,54 @@
+<!-- treatments.html -->
+{% extends "base.html" %}
+
+{% block title %}Treatments{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-syringe"></i> Treatments</h2>
+    {% if session.role in ['admin', 'vet'] %}
+    <a href="{{ url_for('add_treatment') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add Treatment
+    </a>
+    {% endif %}
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Treatment ID</th>
+                        <th>Animal</th>
+                        <th>Veterinarian</th>
+                        <th>Medicine</th>
+                        <th>Procedure</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Outcome</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for treatment in treatments %}
+                    <tr>
+                        <td><strong>{{ treatment.TreatmentID }}</strong></td>
+                        <td>{{ treatment.Animal_ID }} ({{ treatment.Species }})</td>
+                        <td>{{ treatment.VetName }}</td>
+                        <td>{{ treatment.Medicine }}</td>
+                        <td>{{ treatment.Procedure }}</td>
+                        <td>{{ treatment.St_date }}</td>
+                        <td>{{ treatment.End_date or 'Ongoing' }}</td>
+                        <td>{{ treatment.Outcome }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center">No treatments found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

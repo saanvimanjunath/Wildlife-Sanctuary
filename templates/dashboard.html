@@ -1,0 +1,103 @@
+<!-- ====================================== -->
+<!-- dashboard.html -->
+<!-- ====================================== -->
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="fas fa-tachometer-alt"></i> Dashboard</h2>
+
+<div class="row">
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Total Animals</h5>
+                <h2 class="mb-0">{{ stats.total_animals }}</h2>
+                <small class="text-muted"><i class="fas fa-dove"></i> In sanctuary</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Staff Members</h5>
+                <h2 class="mb-0">{{ stats.total_staff }}</h2>
+                <small class="text-muted"><i class="fas fa-users"></i> Active staff</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Enclosures</h5>
+                <h2 class="mb-0">{{ stats.total_enclosures }}</h2>
+                <small class="text-muted"><i class="fas fa-warehouse"></i> Available</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Treatments</h5>
+                <h2 class="mb-0">{{ stats.total_treatments }}</h2>
+                <small class="text-muted"><i class="fas fa-syringe"></i> Recorded</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Welcome</h5>
+            </div>
+            <div class="card-body">
+                <p>Welcome to the Wildlife Sanctuary Management System.</p>
+                <p><strong>Your Role:</strong> <span class="badge bg-primary">{{ session.role|upper }}</span></p>
+                
+                {% if session.role == 'admin' %}
+                <div class="alert alert-info">
+                    <strong>Admin Access:</strong> You have full access to all system features including staff management and enclosure administration.
+                </div>
+                {% elif session.role == 'vet' %}
+                <div class="alert alert-info">
+                    <strong>Veterinarian Access:</strong> You can view, add, and update animal records, treatments, diets, and releases.
+                </div>
+                {% elif session.role == 'viewer' %}
+                <div class="alert alert-info">
+                    <strong>Viewer Access:</strong> You have read-only access to view all records in the system.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-tasks"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('view_animals') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-dove"></i> View Animals
+                    </a>
+                    {% if session.role in ['admin', 'vet'] %}
+                    <a href="{{ url_for('add_animal') }}" class="btn btn-outline-success">
+                        <i class="fas fa-plus"></i> Add New Animal
+                    </a>
+                    <a href="{{ url_for('add_treatment') }}" class="btn btn-outline-warning">
+                        <i class="fas fa-syringe"></i> Record Treatment
+                    </a>
+                    {% endif %}
+                    <a href="{{ url_for('reports') }}" class="btn btn-outline-info">
+                        <i class="fas fa-chart-bar"></i> View Reports
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

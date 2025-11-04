@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Staff Management{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-users"></i> Staff Management</h2>
+    <span class="badge bg-danger">Admin Only</span>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Staff ID</th>
+                        <th>Name</th>
+                        <th>Role</th>
+                        <th>Contact Info</th>
+                        <th>Assigned Enclosure</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for member in staff %}
+                    <tr>
+                        <td><strong>{{ member.Staff_ID }}</strong></td>
+                        <td>{{ member.Name }}</td>
+                        <td>
+                            {% if member.Role == 'Veterinarian' %}
+                            <span class="badge bg-primary">{{ member.Role }}</span>
+                            {% elif member.Role == 'Caretaker' %}
+                            <span class="badge bg-success">{{ member.Role }}</span>
+                            {% elif member.Role == 'Administrator' %}
+                            <span class="badge bg-danger">{{ member.Role }}</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ member.Role }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ member.ContactInfo }}</td>
+                        <td>{{ member.Assigned_EnclosureID or 'None' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center">No staff members found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0">Staff by Role</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="staffRoleChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0">Staff Statistics</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Total Staff:</span>
+                        <strong>{{ staff|length }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Veterinarians:</span>
+                        <strong>{{ staff|selectattr('Role', 'equalto', 'Veterinarian')|list|length }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Caretakers:</span>
+                        <strong>{{ staff|selectattr('Role', 'equalto', 'Caretaker')|list|length }}</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('staffRoleChart');
+    const roleCounts = {};
+    
+    {% for member in staff %}
+    const role = "{{ member.Role }}";
+    roleCounts[role] = (roleCounts[role] || 0) + 1;
+    {% endfor %}
+    
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(roleCounts),
+            datasets: [{
+                data: Object.values(roleCounts),
+                backgroundColor: [
+                    'rgba(44, 95, 45, 0.8)',
+                    'rgba(151, 188, 98, 0.8)',
+                    'rgba(255, 193, 7, 0.8)',
+                    'rgba(13, 110, 253, 0.8)'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

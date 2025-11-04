@@ -1,0 +1,75 @@
+<!-- ====================================== -->
+<!-- add_treatment.html -->
+<!-- ====================================== -->
+{% extends "base.html" %}
+
+{% block title %}Add Treatment{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="fas fa-plus"></i> Add New Treatment</h2>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('add_treatment') }}">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="treatment_id" class="form-label">Treatment ID *</label>
+                    <input type="text" class="form-control" id="treatment_id" name="treatment_id" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="animal_id" class="form-label">Animal *</label>
+                    <select class="form-select" id="animal_id" name="animal_id" required>
+                        {% for animal in animals %}
+                        <option value="{{ animal.AnimalID }}">{{ animal.AnimalID }} - {{ animal.Species }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="vet_id" class="form-label">Veterinarian *</label>
+                    <select class="form-select" id="vet_id" name="vet_id" required>
+                        {% for vet in vets %}
+                        <option value="{{ vet.Staff_ID }}">{{ vet.Name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="medicine" class="form-label">Medicine</label>
+                    <input type="text" class="form-control" id="medicine" name="medicine">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="procedure" class="form-label">Procedure</label>
+                    <input type="text" class="form-control" id="procedure" name="procedure">
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="st_date" class="form-label">Start Date *</label>
+                    <input type="date" class="form-control" id="st_date" name="st_date" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="end_date" class="form-label">End Date</label>
+                    <input type="date" class="form-control" id="end_date" name="end_date">
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="outcome" class="form-label">Outcome</label>
+                <textarea class="form-control" id="outcome" name="outcome" rows="3"></textarea>
+            </div>
+            
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Save Treatment
+                </button>
+                <a href="{{ url_for('view_treatments') }}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Tools{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="fas fa-tools"></i> Admin Tools</h2>
+<p class="text-muted">Use stored procedures to manage system operations</p>
+
+<div class="row">
+    <!-- Update Animal Status -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-sync-alt"></i> Update Animal Status</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Use the <code>update_animal_status()</code> stored procedure to change an animal's status.</p>
+                <form method="POST" action="{{ url_for('admin_update_status') }}">
+                    <div class="mb-3">
+                        <label for="animal_id" class="form-label">Animal *</label>
+                        <select class="form-select" id="animal_id" name="animal_id" required>
+                            <option value="">Select Animal...</option>
+                            {% for animal in animals %}
+                            <option value="{{ animal.AnimalID }}">
+                                {{ animal.AnimalID }} - {{ animal.Species }} (Current: {{ animal.Status }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="new_status" class="form-label">New Status *</label>
+                        <select class="form-select" id="new_status" name="new_status" required>
+                            <option value="Rehabilitating">Rehabilitating</option>
+                            <option value="Under Treatment">Under Treatment</option>
+                            <option value="Long-Term Care">Long-Term Care</option>
+                            <option value="Released">Released</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Update Status
+                    </button>
+                </form>
+            </div>
+            <div class="card-footer text-muted">
+                <small>Stored Procedure: update_animal_status(animal_id, new_status)</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assign Caretaker to Enclosure -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-user-tie"></i> Assign Caretaker to Enclosure</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Use the <code>assign_caretaker_to_enclosure()</code> stored procedure.</p>
+                <form method="POST" action="{{ url_for('admin_assign_caretaker') }}">
+                    <div class="mb-3">
+                        <label for="staff_id" class="form-label">Caretaker *</label>
+                        <select class="form-select" id="staff_id" name="staff_id" required>
+                            <option value="">Select Caretaker...</option>
+                            {% for staff in caretakers %}
+                            <option value="{{ staff.Staff_ID }}">
+                                {{ staff.Name }} ({{ staff.Staff_ID }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="enclosure_id" class="form-label">Enclosure *</label>
+                        <select class="form-select" id="enclosure_id" name="enclosure_id" required>
+                            <option value="">Select Enclosure...</option>
+                            {% for enclosure in enclosures %}
+                            <option value="{{ enclosure.EnclosureID }}">
+                                {{ enclosure.EnclosureID }} - {{ enclosure.Type }} ({{ enclosure.Location }})
+                                {% if enclosure.CaretakerName %}
+                                - Current: {{ enclosure.CaretakerName }}
+                                {% endif %}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-user-check"></i> Assign Caretaker
+                    </button>
+                </form>
+            </div>
+            <div class="card-footer text-muted">
+                <small>Stored Procedure: assign_caretaker_to_enclosure(staff_id, enclosure_id)</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Current Assignments -->
+<div class="card shadow-sm">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-list"></i> Current Enclosure Assignments</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Enclosure</th>
+                        <th>Type</th>
+                        <th>Location</th>
+                        <th>Assigned Caretaker</th>
+                        <th>Contact</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for enclosure in enclosures %}
+                    <tr>
+                        <td><strong>{{ enclosure.EnclosureID }}</strong></td>
+                        <td><span class="badge bg-info">{{ enclosure.Type }}</span></td>
+                        <td>{{ enclosure.Location }}</td>
+                        <td>
+                            {% if enclosure.CaretakerName %}
+                            {{ enclosure.CaretakerName }}
+                            {% else %}
+                            <span class="text-muted">Not assigned</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ enclosure.CaretakerContact or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
